@@ -1,0 +1,72 @@
+version: '3.8'
+
+# ── RoadWatch Docker Compose ──────────────────────────────────────────────────
+# Runs three services: MongoDB, Backend (Express), Frontend (Next.js)
+# Start with: docker compose up --build
+# Seed data:  docker compose exec backend npm run seed
+
+services:
+  # ── MongoDB ───────────────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: roadwatch-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: roadwatch
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend (Express + Socket.IO) ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: roadwatch-api
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/roadwatch
+      JWT_SECRET: ${JWT_SECRET:-change_this_secret_in_production}
+      JWT_EXPIRES_IN: 7d
+      CLIENT_URL: http://localhost:3000
+    ports:
+      - '5000:5000'
+    volumes:
+      # Persist uploaded files across container restarts
+      - uploads_data:/app/src/uploads
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:5000/api/health || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── Frontend (Next.js) ────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: roadwatch-web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5000/api
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:5000
+    ports:
+      - '3000:3000'
+
+volumes:
+  mongo_data:
+  uploads_data:

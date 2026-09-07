@@ -1,0 +1,25 @@
+# ─── Node ────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ─── Environment ─────────────────────────────
+.env
+.env.local
+.env.production
+
+# ─── Uploads (local dev artefacts) ───────────
+src/uploads/
+
+# ─── Build output ────────────────────────────
+dist/
+.next/
+
+# ─── Test / Coverage ─────────────────────────
+coverage/
+
+# ─── OS / Editor ─────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

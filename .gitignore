@@ -1,0 +1,30 @@
+# ── Node ───────────────────────────────────────
+node_modules/
+
+# ── Environment secrets (NEVER commit these) ───
+.env
+.env.local
+.env.production
+backend/.env
+frontend/.env.local
+
+# ── Build outputs ──────────────────────────────
+frontend/.next/
+frontend/out/
+
+# ── Uploads (local dev only) ───────────────────
+backend/src/uploads/incidents/
+backend/src/uploads/inspections/
+backend/src/uploads/tmp/
+
+# ── Test coverage ──────────────────────────────
+coverage/
+
+# ── OS / Editor ────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+
+# ── Docker volumes (local) ─────────────────────
+mongo_data/
