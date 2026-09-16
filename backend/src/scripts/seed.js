@@ -19,6 +19,10 @@
  */
 require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
 
+// Fix Windows DNS so mongodb+srv:// SRV lookups work (same fix as db.js)
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
+
 const mongoose    = require('mongoose');
 const bcrypt      = require('bcryptjs');
 const User        = require('../models/User');
