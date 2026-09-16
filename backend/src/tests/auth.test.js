@@ -3,10 +3,16 @@
  *
  * Integration tests for authentication endpoints.
  * Uses Supertest + mongodb-memory-server (configured in setup.js).
+ * Each test cleans up its own Users so suites don't interfere.
  */
 const request = require('supertest');
 const app = require('../app');
 const User = require('../models/User');
+
+// Wipe users after each test in THIS file only (not globally)
+afterEach(async () => {
+  await User.deleteMany({});
+});
 
 const testUser = {
   name: 'Test User',
@@ -86,8 +92,12 @@ describe('POST /api/auth/login', () => {
 
 describe('GET /api/auth/me', () => {
   it('should return current user when authenticated', async () => {
-    const registerRes = await request(app).post('/api/auth/register').send(testUser);
-    const cookie = registerRes.headers['set-cookie'];
+    // Register first, then login to get a cookie
+    await request(app).post('/api/auth/register').send(testUser);
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: testUser.email, password: testUser.password });
+    const cookie = loginRes.headers['set-cookie'];
 
     const res = await request(app).get('/api/auth/me').set('Cookie', cookie);
 

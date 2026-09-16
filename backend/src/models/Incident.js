@@ -44,7 +44,8 @@ const aiClassificationSchema = new mongoose.Schema(
     issueType:          { type: String },
     confidence:         { type: Number, min: 0, max: 1 },
     suggestedSeverity:  { type: String },
-    modelVersion:       { type: String, default: 'mock-v1' },
+    description:        { type: String, default: '' },   // Gemini's natural-language analysis
+    modelVersion:       { type: String, default: 'mock-v1.0' },
     classifiedAt:       { type: Date, default: Date.now },
   },
   { _id: false }
