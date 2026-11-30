@@ -1,0 +1,15 @@
+# Vercel project settings
+# Docs: https://vercel.com/docs/projects/project-configuration
+
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://your-render-service.onrender.com/api/:path*"
+    }
+  ]
+}

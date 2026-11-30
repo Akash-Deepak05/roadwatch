@@ -1,0 +1,35 @@
+# render.yaml — Render.com Infrastructure-as-Code
+# Docs: https://render.com/docs/yaml-spec
+#
+# Deploy: connect this repo on render.com and it auto-reads this file.
+# Or configure the service manually — see README for step-by-step.
+
+services:
+  - type: web
+    name: roadwatch-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+
+    # Health check — Render pings this to know the service is alive
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000          # Render assigns $PORT; 10000 is the default
+
+      # ── Set these in the Render dashboard (not here — keep secrets out of git) ──
+      - key: MONGODB_URI
+        sync: false           # fill in Render dashboard
+      - key: JWT_SECRET
+        sync: false           # fill in Render dashboard
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false           # fill in Render dashboard (your Vercel URL)
+      - key: GEMINI_API_KEY
+        sync: false           # fill in Render dashboard
