@@ -84,16 +84,20 @@ const seed = async () => {
     ]);
     console.log('🗑️  Cleared existing data');
 
-    // ── Create users (passwords pre-hashed to speed up seeding) ────────────
+    // ── Create users ─────────────────────────────────────────────────────────
+    // WHY insertMany instead of User.create?
+    // User.create() triggers the pre-save hook which would bcrypt.hash() the
+    // password AGAIN, producing a double-hash that can never be verified on login.
+    // insertMany() bypasses Mongoose middleware — the hash goes in as-is.
     const hashPwd = (pwd) => bcrypt.hash(pwd, 12);
 
-    const users = await User.create([
-      { name: 'Admin User',       email: 'admin@roadwatch.dev',       passwordHash: await hashPwd('Admin@1234'),      role: 'Admin' },
-      { name: 'Rajesh Kumar',     email: 'engineer1@roadwatch.dev',   passwordHash: await hashPwd('Engineer@1234'),   role: 'Engineer' },
-      { name: 'Priya Sharma',     email: 'engineer2@roadwatch.dev',   passwordHash: await hashPwd('Engineer@1234'),   role: 'Engineer' },
-      { name: 'Amit Deshmukh',    email: 'inspector1@roadwatch.dev',  passwordHash: await hashPwd('Inspector@1234'),  role: 'Inspector' },
-      { name: 'Sneha Patil',      email: 'inspector2@roadwatch.dev',  passwordHash: await hashPwd('Inspector@1234'),  role: 'Inspector' },
-      { name: 'Viewer Account',   email: 'viewer@roadwatch.dev',      passwordHash: await hashPwd('Viewer@1234'),     role: 'Viewer' },
+    const users = await User.insertMany([
+      { name: 'Admin User',       email: 'admin@roadwatch.dev',       passwordHash: await hashPwd('Admin@1234'),      role: 'Admin',     isActive: true },
+      { name: 'Rajesh Kumar',     email: 'engineer1@roadwatch.dev',   passwordHash: await hashPwd('Engineer@1234'),   role: 'Engineer',  isActive: true },
+      { name: 'Priya Sharma',     email: 'engineer2@roadwatch.dev',   passwordHash: await hashPwd('Engineer@1234'),   role: 'Engineer',  isActive: true },
+      { name: 'Amit Deshmukh',    email: 'inspector1@roadwatch.dev',  passwordHash: await hashPwd('Inspector@1234'),  role: 'Inspector', isActive: true },
+      { name: 'Sneha Patil',      email: 'inspector2@roadwatch.dev',  passwordHash: await hashPwd('Inspector@1234'),  role: 'Inspector', isActive: true },
+      { name: 'Viewer Account',   email: 'viewer@roadwatch.dev',      passwordHash: await hashPwd('Viewer@1234'),     role: 'Viewer',    isActive: true },
     ]);
     console.log(`👥 Created ${users.length} users`);
 

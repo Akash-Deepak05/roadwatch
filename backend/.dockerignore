@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+!.env.example
+src/uploads/incidents/*
+src/uploads/inspections/*
+src/uploads/tmp/*
+src/tests
+coverage
+*.test.js
+.git
+.gitignore
+README.md
